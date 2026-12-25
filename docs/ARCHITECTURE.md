@@ -55,6 +55,7 @@ There are two commands:
 
 ```mermaid
 sequenceDiagram
+    title One Prometheus scrape
     participant P as Prometheus
     participant E as exporter.py
     participant C as cluster.py

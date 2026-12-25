@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: make test
+  demo:
+    # Starts the whole demo in a real kind cluster and checks every panel's query.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: helm/kind-action@v1
+        with: {install_only: true}
+      - run: make demo
+      - run: make table
+      - run: make check
+      - name: Grafana loaded the dashboard
+        run: curl --fail --silent http://localhost:3000/api/dashboards/uid/gpu-passthrough-view > /dev/null
+      - if: failure()
+        run: |
+          kubectl --context kind-gpu-view -n gpu-view get pods
+          kubectl --context kind-gpu-view -n gpu-view logs deployment/gpu-view

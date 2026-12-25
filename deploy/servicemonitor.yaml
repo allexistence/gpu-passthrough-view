@@ -1,0 +1,13 @@
+# For clusters with the Prometheus Operator, such as Harvester with the
+# rancher-monitoring add-on enabled.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: gpu-view
+  namespace: gpu-view
+spec:
+  selector:
+    matchLabels: {app: gpu-view}
+  endpoints:
+    - port: metrics
+      interval: 30s

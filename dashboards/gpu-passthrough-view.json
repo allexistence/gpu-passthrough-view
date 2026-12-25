@@ -1,0 +1,1160 @@
+{
+  "title": "GPU Passthrough View",
+  "uid": "gpu-passthrough-view",
+  "description": "Which passed-through GPU belongs to which Harvester VM, and how busy it is.",
+  "tags": [
+    "gpu",
+    "harvester",
+    "kubevirt"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "Data source",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {}
+      },
+      {
+        "name": "node",
+        "label": "Node",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(gpu_passthrough_gpu_info, node)",
+          "refId": "node"
+        },
+        "definition": "label_values(gpu_passthrough_gpu_info, node)",
+        "refresh": 2,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1
+      },
+      {
+        "name": "vm_namespace",
+        "label": "VM namespace",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(gpu_passthrough_gpu_info{vm_namespace!=\"\"}, vm_namespace)",
+          "refId": "vm_namespace"
+        },
+        "definition": "label_values(gpu_passthrough_gpu_info{vm_namespace!=\"\"}, vm_namespace)",
+        "refresh": 2,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "GPUs",
+      "type": "stat",
+      "description": "NVIDIA GPUs found on the selected nodes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "count(max by (node, pci_address) (gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\"})) or vector(0)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 2,
+      "title": "In use by a VM",
+      "type": "stat",
+      "description": "GPUs held by a started VM.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "count(max by (node, pci_address) (gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\",state=\"assigned\"})) or vector(0)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Free for a VM",
+      "type": "stat",
+      "description": "GPUs ready for passthrough that no VM holds.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "count(max by (node, pci_address) (gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\",state=\"available\"})) or vector(0)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Owned by the host",
+      "type": "stat",
+      "description": "GPUs that are not enabled for passthrough.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "count(max by (node, pci_address) (gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\",state=~\"host|preparing\"})) or vector(0)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 5,
+      "title": "GPUs VMs are waiting for",
+      "type": "stat",
+      "description": "GPUs that started VMs asked for but have not received.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(max by (vm_namespace, vm) (gpu_passthrough_vm_waiting_gpus{vm_namespace=~\"$vm_namespace\"})) or vector(0)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 6,
+      "title": "Collector",
+      "type": "stat",
+      "description": "Whether the exporter can read the Kubernetes API.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(gpu_passthrough_up) or vector(0)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Failing",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Working",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Which VM has which GPU",
+      "type": "table",
+      "description": "One row per physical GPU. Use, temperature and power are totals for the whole VM, because a GPU's address inside a VM differs from its address on the host. Blank means no DCGM metrics arrive from that VM.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (node, pci_address, model, state, vm_namespace, vm) (gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\"})",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "avg by (vm_namespace, vm) (DCGM_FI_DEV_GPU_UTIL{vm!=\"\",vm_namespace=~\"$vm_namespace\"} or 100 * DCGM_FI_DEV_GPU_UTIL_RATIO{vm!=\"\",vm_namespace=~\"$vm_namespace\"}) * on (vm_namespace, vm) group_right () max by (node, pci_address, model, state, vm_namespace, vm) (gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\"})",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (vm_namespace, vm) (DCGM_FI_DEV_GPU_TEMP{vm!=\"\",vm_namespace=~\"$vm_namespace\"} or DCGM_FI_DEV_GPU_TEMP_CELSIUS{vm!=\"\",vm_namespace=~\"$vm_namespace\"}) * on (vm_namespace, vm) group_right () max by (node, pci_address, model, state, vm_namespace, vm) (gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\"})",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (vm_namespace, vm) (DCGM_FI_DEV_POWER_USAGE{vm!=\"\",vm_namespace=~\"$vm_namespace\"} or DCGM_FI_DEV_BOARD_POWER_WATTS{vm!=\"\",vm_namespace=~\"$vm_namespace\"}) * on (vm_namespace, vm) group_right () max by (node, pci_address, model, state, vm_namespace, vm) (gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\"})",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "assigned": {
+                        "color": "blue",
+                        "text": "In use",
+                        "index": 0
+                      },
+                      "available": {
+                        "color": "green",
+                        "text": "Free",
+                        "index": 1
+                      },
+                      "preparing": {
+                        "color": "yellow",
+                        "text": "Preparing",
+                        "index": 2
+                      },
+                      "host": {
+                        "color": "text",
+                        "text": "Host",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "VM average use"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "VM hottest GPU"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 80
+                    },
+                    {
+                      "color": "red",
+                      "value": 85
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "VM total power"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "watt"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Node",
+            "desc": false
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value #A": true
+            },
+            "indexByName": {
+              "node": 0,
+              "pci_address": 1,
+              "model": 2,
+              "state": 3,
+              "vm_namespace": 4,
+              "vm": 5,
+              "Value #B": 6,
+              "Value #C": 7,
+              "Value #D": 8
+            },
+            "renameByName": {
+              "node": "Node",
+              "pci_address": "PCI address",
+              "model": "Model",
+              "state": "State",
+              "vm_namespace": "VM namespace",
+              "vm": "VM",
+              "Value #B": "VM average use",
+              "Value #C": "VM hottest GPU",
+              "Value #D": "VM total power"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Idle VMs holding a GPU",
+      "type": "table",
+      "description": "VMs whose GPUs averaged under 5% use for 15 minutes. These GPUs may be better used elsewhere.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 6,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "avg by (vm_namespace, vm) (avg_over_time(DCGM_FI_DEV_GPU_UTIL{vm!=\"\",vm_namespace=~\"$vm_namespace\"}[15m]) or 100 * avg_over_time(DCGM_FI_DEV_GPU_UTIL_RATIO{vm!=\"\",vm_namespace=~\"$vm_namespace\"}[15m])) < 5 and on (vm_namespace, vm) gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\"}",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "None"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Average use"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "vm_namespace": "Namespace",
+              "vm": "VM",
+              "device": "GPU",
+              "Value": "Average use"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "VMs with no GPU metrics",
+      "type": "table",
+      "description": "These VMs hold a GPU but no DCGM metrics arrive. Install dcgm-exporter inside the VM and add it to Prometheus.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 14,
+        "w": 6,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "count by (vm_namespace, vm) (max by (node, pci_address, vm_namespace, vm) (gpu_passthrough_gpu_info{state=\"assigned\",node=~\"$node\",vm_namespace=~\"$vm_namespace\"})) unless on (vm_namespace, vm) (DCGM_FI_DEV_GPU_UTIL{vm!=\"\",vm_namespace=~\"$vm_namespace\"} or 100 * DCGM_FI_DEV_GPU_UTIL_RATIO{vm!=\"\",vm_namespace=~\"$vm_namespace\"})",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "None"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "vm_namespace": "Namespace",
+              "vm": "VM",
+              "device": "GPU",
+              "Value": "GPUs held"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "VMs waiting for a GPU",
+      "type": "table",
+      "description": "Started VMs that have not received every GPU they asked for.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 6,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (vm_namespace, vm) (gpu_passthrough_vm_waiting_gpus{vm_namespace=~\"$vm_namespace\"}) > 0",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "None"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "vm_namespace": "Namespace",
+              "vm": "VM",
+              "device": "GPU",
+              "Value": "GPUs missing"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Unclaimed IOMMU neighbours",
+      "type": "table",
+      "description": "Passthrough GPUs that share an IOMMU group with a device that is not claimed. This can stop a VM from starting.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 14,
+        "w": 6,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (device) (gpu_passthrough_iommu_unclaimed_companions{node=~\"$node\"}) > 0",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "None"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "vm_namespace": "Namespace",
+              "vm": "VM",
+              "device": "GPU",
+              "Value": "Devices"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "GPU use",
+      "type": "timeseries",
+      "description": "The GPU number is the one seen inside the VM.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(DCGM_FI_DEV_GPU_UTIL{vm!=\"\",vm_namespace=~\"$vm_namespace\"} or 100 * DCGM_FI_DEV_GPU_UTIL_RATIO{vm!=\"\",vm_namespace=~\"$vm_namespace\"}) and on (vm_namespace, vm) gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\"}",
+          "legendFormat": "{{vm_namespace}}/{{vm}} GPU {{gpu}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "GPU temperature",
+      "type": "timeseries",
+      "description": "The GPU number is the one seen inside the VM.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(DCGM_FI_DEV_GPU_TEMP{vm!=\"\",vm_namespace=~\"$vm_namespace\"} or DCGM_FI_DEV_GPU_TEMP_CELSIUS{vm!=\"\",vm_namespace=~\"$vm_namespace\"}) and on (vm_namespace, vm) gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\"}",
+          "legendFormat": "{{vm_namespace}}/{{vm}} GPU {{gpu}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "GPU memory used",
+      "type": "timeseries",
+      "description": "The GPU number is the one seen inside the VM.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "100 * (DCGM_FI_DEV_FB_USED{vm!=\"\",vm_namespace=~\"$vm_namespace\"} / (DCGM_FI_DEV_FB_USED{vm!=\"\",vm_namespace=~\"$vm_namespace\"} + DCGM_FI_DEV_FB_FREE{vm!=\"\",vm_namespace=~\"$vm_namespace\"}) or DCGM_FI_DEV_FB_USED_BYTES{vm!=\"\",vm_namespace=~\"$vm_namespace\"} / (DCGM_FI_DEV_FB_USED_BYTES{vm!=\"\",vm_namespace=~\"$vm_namespace\"} + DCGM_FI_DEV_FB_FREE_BYTES{vm!=\"\",vm_namespace=~\"$vm_namespace\"})) and on (vm_namespace, vm) gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\"}",
+          "legendFormat": "{{vm_namespace}}/{{vm}} GPU {{gpu}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "title": "GPU power",
+      "type": "timeseries",
+      "description": "The GPU number is the one seen inside the VM.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(DCGM_FI_DEV_POWER_USAGE{vm!=\"\",vm_namespace=~\"$vm_namespace\"} or DCGM_FI_DEV_BOARD_POWER_WATTS{vm!=\"\",vm_namespace=~\"$vm_namespace\"}) and on (vm_namespace, vm) gpu_passthrough_gpu_info{node=~\"$node\",vm_namespace=~\"$vm_namespace\"}",
+          "legendFormat": "{{vm_namespace}}/{{vm}} GPU {{gpu}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}

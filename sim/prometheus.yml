@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 10s
+scrape_configs:
+  - job_name: gpu-view
+    static_configs:
+      - targets: ["gpu-view:9477"]
+
+  # One job per VM. The vm_namespace and vm labels are what connect the metrics
+  # from inside a VM to the GPU on the host. On a real cluster, replace the
+  # target with the VM's IP address and remove metrics_path.
+  - job_name: dcgm-train-01
+    metrics_path: /ai-team/train-01/metrics
+    static_configs:
+      - targets: ["fake-dcgm:9400"]
+        labels: {vm_namespace: ai-team, vm: train-01}
+  - job_name: dcgm-infer-01
+    metrics_path: /ai-team/infer-01/metrics
+    static_configs:
+      - targets: ["fake-dcgm:9400"]
+        labels: {vm_namespace: ai-team, vm: infer-01}
+  - job_name: dcgm-render-01
+    metrics_path: /render/render-01/metrics
+    static_configs:
+      - targets: ["fake-dcgm:9400"]
+        labels: {vm_namespace: render, vm: render-01}

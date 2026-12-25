@@ -1,0 +1,116 @@
+# Simplified stand-ins for the real Harvester and KubeVirt CRDs. SIMULATION ONLY.
+# NEVER apply this file to a real Harvester cluster: it would replace the real CRDs.
+# Unlike the real ones, they accept any field and let `kubectl apply` set status.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: pcidevices.devices.harvesterhci.io
+spec:
+  group: devices.harvesterhci.io
+  scope: Cluster
+  names:
+    kind: PCIDevice
+    plural: pcidevices
+    singular: pcidevice
+  versions:
+    - name: v1beta1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          x-kubernetes-preserve-unknown-fields: true
+      additionalPrinterColumns:
+        - name: Node
+          type: string
+          jsonPath: .status.nodeName
+        - name: Address
+          type: string
+          jsonPath: .status.address
+        - name: Description
+          type: string
+          jsonPath: .status.description
+        - name: Driver
+          type: string
+          jsonPath: .status.kernelDriverInUse
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: pcideviceclaims.devices.harvesterhci.io
+spec:
+  group: devices.harvesterhci.io
+  scope: Cluster
+  names:
+    kind: PCIDeviceClaim
+    plural: pcideviceclaims
+    singular: pcideviceclaim
+  versions:
+    - name: v1beta1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          x-kubernetes-preserve-unknown-fields: true
+      additionalPrinterColumns:
+        - name: Node
+          type: string
+          jsonPath: .spec.nodeName
+        - name: Address
+          type: string
+          jsonPath: .spec.address
+        - name: Enabled
+          type: string
+          jsonPath: .status.passthroughEnabled
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: virtualmachines.kubevirt.io
+spec:
+  group: kubevirt.io
+  scope: Namespaced
+  names:
+    kind: VirtualMachine
+    plural: virtualmachines
+    singular: virtualmachine
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          x-kubernetes-preserve-unknown-fields: true
+      additionalPrinterColumns:
+        - name: Status
+          type: string
+          jsonPath: .status.printableStatus
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: virtualmachineinstances.kubevirt.io
+spec:
+  group: kubevirt.io
+  scope: Namespaced
+  names:
+    kind: VirtualMachineInstance
+    plural: virtualmachineinstances
+    singular: virtualmachineinstance
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          x-kubernetes-preserve-unknown-fields: true
+      additionalPrinterColumns:
+        - name: Phase
+          type: string
+          jsonPath: .status.phase
+        - name: Node
+          type: string
+          jsonPath: .status.nodeName

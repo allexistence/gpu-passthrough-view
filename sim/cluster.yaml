@@ -1,0 +1,393 @@
+# A made-up two-node GPU cluster. No real hardware, hosts or customers.
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDevice
+metadata:
+  name: gpu-node-1-000017000
+status:
+  address: "0000:17:00.0"
+  vendorId: "10de"
+  deviceId: "20b5"
+  classId: "0302"
+  iommuGroup: "21"
+  nodeName: gpu-node-1
+  resourceName: nvidia.com/GA100_A100_PCIE_80GB
+  description: "3D controller: NVIDIA Corporation GA100 [A100 PCIe 80GB]"
+  kernelDriverInUse: vfio-pci
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDevice
+metadata:
+  name: gpu-node-1-000065000
+status:
+  address: "0000:65:00.0"
+  vendorId: "10de"
+  deviceId: "20b5"
+  classId: "0302"
+  iommuGroup: "47"
+  nodeName: gpu-node-1
+  resourceName: nvidia.com/GA100_A100_PCIE_80GB
+  description: "3D controller: NVIDIA Corporation GA100 [A100 PCIe 80GB]"
+  kernelDriverInUse: vfio-pci
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDevice
+metadata:
+  name: gpu-node-1-0000ca000
+status:
+  address: "0000:ca:00.0"
+  vendorId: "10de"
+  deviceId: "20b5"
+  classId: "0302"
+  iommuGroup: "88"
+  nodeName: gpu-node-1
+  resourceName: nvidia.com/GA100_A100_PCIE_80GB
+  description: "3D controller: NVIDIA Corporation GA100 [A100 PCIe 80GB]"
+  kernelDriverInUse: vfio-pci
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDevice
+metadata:
+  name: gpu-node-2-000031000
+status:
+  address: "0000:31:00.0"
+  vendorId: "10de"
+  deviceId: "27b8"
+  classId: "0302"
+  iommuGroup: "30"
+  nodeName: gpu-node-2
+  resourceName: nvidia.com/AD104GL_L4
+  description: "3D controller: NVIDIA Corporation AD104GL [L4]"
+  kernelDriverInUse: vfio-pci
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDevice
+metadata:
+  name: gpu-node-2-00004b000
+status:
+  address: "0000:4b:00.0"
+  vendorId: "10de"
+  deviceId: "27b8"
+  classId: "0302"
+  iommuGroup: "41"
+  nodeName: gpu-node-2
+  resourceName: nvidia.com/AD104GL_L4
+  description: "3D controller: NVIDIA Corporation AD104GL [L4]"
+  kernelDriverInUse: nvidia
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDevice
+metadata:
+  name: gpu-node-2-0000b1000
+status:
+  address: "0000:b1:00.0"
+  vendorId: "10de"
+  deviceId: "27b8"
+  classId: "0302"
+  iommuGroup: "62"
+  nodeName: gpu-node-2
+  resourceName: nvidia.com/AD104GL_L4
+  description: "3D controller: NVIDIA Corporation AD104GL [L4]"
+  kernelDriverInUse: vfio-pci
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDevice
+metadata:
+  name: gpu-node-2-0000b2000
+status:
+  address: "0000:b2:00.0"
+  vendorId: "10de"
+  deviceId: "24b0"
+  classId: "0300"
+  iommuGroup: "63"
+  nodeName: gpu-node-2
+  resourceName: nvidia.com/GA104GL_RTX_A4000
+  description: "VGA compatible controller: NVIDIA Corporation GA104GL [RTX A4000]"
+  kernelDriverInUse: vfio-pci
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDevice
+metadata:
+  name: gpu-node-2-0000b2001
+status:
+  address: "0000:b2:00.1"
+  vendorId: "10de"
+  deviceId: "228b"
+  classId: "0403"
+  iommuGroup: "63"
+  nodeName: gpu-node-2
+  resourceName: nvidia.com/GA104_HIGH_DEFINITION_AUDIO_CONTROLLER
+  description: "Audio device: NVIDIA Corporation GA104 High Definition Audio Controller"
+  kernelDriverInUse: snd_hda_intel
+---
+# The server's management display chip. It is a VGA device but not a GPU we want.
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDevice
+metadata:
+  name: gpu-node-1-000003000
+status:
+  address: "0000:03:00.0"
+  vendorId: "1a03"
+  deviceId: "2000"
+  classId: "0300"
+  iommuGroup: "9"
+  nodeName: gpu-node-1
+  resourceName: aspeedtechnologyinc.com/ASPEED_GRAPHICS_FAMILY
+  description: "VGA compatible controller: ASPEED Technology, Inc. ASPEED Graphics Family"
+  kernelDriverInUse: ast
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDeviceClaim
+metadata:
+  name: gpu-node-1-000017000
+spec:
+  address: "0000:17:00.0"
+  nodeName: gpu-node-1
+  userName: admin
+status:
+  kernelDriverToUnbind: nvidia
+  passthroughEnabled: true
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDeviceClaim
+metadata:
+  name: gpu-node-1-000065000
+spec:
+  address: "0000:65:00.0"
+  nodeName: gpu-node-1
+  userName: admin
+status:
+  kernelDriverToUnbind: nvidia
+  passthroughEnabled: true
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDeviceClaim
+metadata:
+  name: gpu-node-1-0000ca000
+spec:
+  address: "0000:ca:00.0"
+  nodeName: gpu-node-1
+  userName: admin
+status:
+  kernelDriverToUnbind: nvidia
+  passthroughEnabled: true
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDeviceClaim
+metadata:
+  name: gpu-node-2-000031000
+spec:
+  address: "0000:31:00.0"
+  nodeName: gpu-node-2
+  userName: admin
+status:
+  kernelDriverToUnbind: nvidia
+  passthroughEnabled: true
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDeviceClaim
+metadata:
+  name: gpu-node-2-0000b1000
+spec:
+  address: "0000:b1:00.0"
+  nodeName: gpu-node-2
+  userName: admin
+status:
+  kernelDriverToUnbind: nvidia
+  passthroughEnabled: true
+---
+apiVersion: devices.harvesterhci.io/v1beta1
+kind: PCIDeviceClaim
+metadata:
+  name: gpu-node-2-0000b2000
+spec:
+  address: "0000:b2:00.0"
+  nodeName: gpu-node-2
+  userName: admin
+status:
+  kernelDriverToUnbind: nvidia
+  passthroughEnabled: true
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-team
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: render
+---
+# Two busy GPUs in one VM.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: train-01
+  namespace: ai-team
+  annotations:
+    harvesterhci.io/deviceAllocationDetails: '{"hostdevices":{"nvidia.com/GA100_A100_PCIE_80GB":["gpu-node-1-000017000","gpu-node-1-000065000"]}}'
+spec:
+  template:
+    spec:
+      domain:
+        devices:
+          hostDevices:
+            - name: gpu-node-1-000017000
+              deviceName: nvidia.com/GA100_A100_PCIE_80GB
+            - name: gpu-node-1-000065000
+              deviceName: nvidia.com/GA100_A100_PCIE_80GB
+status:
+  printableStatus: Running
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachineInstance
+metadata:
+  name: train-01
+  namespace: ai-team
+spec:
+  domain:
+    devices:
+      hostDevices:
+        - name: gpu-node-1-000017000
+          deviceName: nvidia.com/GA100_A100_PCIE_80GB
+        - name: gpu-node-1-000065000
+          deviceName: nvidia.com/GA100_A100_PCIE_80GB
+status:
+  phase: Running
+  nodeName: gpu-node-1
+---
+# Idle. The spec asks for the GPU at b1, but the annotation shows it received 31.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: infer-01
+  namespace: ai-team
+  annotations:
+    harvesterhci.io/deviceAllocationDetails: '{"hostdevices":{"nvidia.com/AD104GL_L4":["gpu-node-2-000031000"]}}'
+spec:
+  template:
+    spec:
+      domain:
+        devices:
+          hostDevices:
+            - name: gpu-node-2-0000b1000
+              deviceName: nvidia.com/AD104GL_L4
+status:
+  printableStatus: Running
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachineInstance
+metadata:
+  name: infer-01
+  namespace: ai-team
+spec:
+  domain:
+    devices:
+      hostDevices:
+        - name: gpu-node-2-0000b1000
+          deviceName: nvidia.com/AD104GL_L4
+status:
+  phase: Running
+  nodeName: gpu-node-2
+---
+# Running hot. It asked for 31 and received b1.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: render-01
+  namespace: render
+  annotations:
+    harvesterhci.io/deviceAllocationDetails: '{"hostdevices":{"nvidia.com/AD104GL_L4":["gpu-node-2-0000b1000"]}}'
+spec:
+  template:
+    spec:
+      domain:
+        devices:
+          hostDevices:
+            - name: gpu-node-2-000031000
+              deviceName: nvidia.com/AD104GL_L4
+status:
+  printableStatus: Running
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachineInstance
+metadata:
+  name: render-01
+  namespace: render
+spec:
+  domain:
+    devices:
+      hostDevices:
+        - name: gpu-node-2-000031000
+          deviceName: nvidia.com/AD104GL_L4
+status:
+  phase: Running
+  nodeName: gpu-node-2
+---
+# No DCGM exporter inside, and the GPU's audio function was not claimed.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: workstation-01
+  namespace: render
+  annotations:
+    harvesterhci.io/deviceAllocationDetails: '{"hostdevices":{"nvidia.com/GA104GL_RTX_A4000":["gpu-node-2-0000b2000"]}}'
+spec:
+  template:
+    spec:
+      domain:
+        devices:
+          hostDevices:
+            - name: gpu-node-2-0000b2000
+              deviceName: nvidia.com/GA104GL_RTX_A4000
+status:
+  printableStatus: Running
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachineInstance
+metadata:
+  name: workstation-01
+  namespace: render
+spec:
+  domain:
+    devices:
+      hostDevices:
+        - name: gpu-node-2-0000b2000
+          deviceName: nvidia.com/GA104GL_RTX_A4000
+status:
+  phase: Running
+  nodeName: gpu-node-2
+---
+# Asks for two A100s, but only one is free, so it cannot start.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: train-02
+  namespace: ai-team
+spec:
+  template:
+    spec:
+      domain:
+        devices:
+          hostDevices:
+            - name: gpu-node-1-0000ca000
+              deviceName: nvidia.com/GA100_A100_PCIE_80GB
+            - name: gpu-node-1-000017000
+              deviceName: nvidia.com/GA100_A100_PCIE_80GB
+status:
+  printableStatus: Starting
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachineInstance
+metadata:
+  name: train-02
+  namespace: ai-team
+spec:
+  domain:
+    devices:
+      hostDevices:
+        - name: gpu-node-1-0000ca000
+          deviceName: nvidia.com/GA100_A100_PCIE_80GB
+        - name: gpu-node-1-000017000
+          deviceName: nvidia.com/GA100_A100_PCIE_80GB
+status:
+  phase: Scheduling

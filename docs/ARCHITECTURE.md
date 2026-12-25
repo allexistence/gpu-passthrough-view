@@ -29,7 +29,7 @@ Arrows point from the side that makes the request. The exporter never contacts a
 ## Inside the exporter
 
 ```mermaid
-flowchart LR
+flowchart TB
     main["__main__.py<br/>command line"]
     cluster["cluster.py<br/>reads the API"]
     view["view.py<br/>joins GPUs and VMs"]
@@ -104,7 +104,7 @@ flowchart TD
 A GPU's PCI address inside a VM differs from its address on the host, so the address cannot be used to match them. The dashboard matches on two labels instead: `vm_namespace` and `vm`.
 
 ```mermaid
-flowchart LR
+flowchart TB
     info["gpu_passthrough_gpu_info<br/>node, pci_address, model, state,<br/>vm_namespace, vm"]
     dcgm["DCGM metrics<br/>gpu, UUID"]
     labels["Prometheus scrape config<br/>adds vm_namespace, vm"]

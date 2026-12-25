@@ -67,6 +67,8 @@ The made-up VMs each show one situation:
                         Grafana
 ```
 
+For detailed diagrams, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For what each file does, see [docs/FILES.md](docs/FILES.md).
+
 Two details matter:
 
 1. **The VM spec can name the wrong GPU.** Kubernetes hands out devices by model, so a VM can receive a different GPU from the one in its spec. Harvester writes the real one into the VM annotation `harvesterhci.io/deviceAllocationDetails`, and this project reads that.
